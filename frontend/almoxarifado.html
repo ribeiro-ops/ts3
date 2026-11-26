@@ -1,0 +1,477 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Almoxarifado | Projeto Sentinela</title>
+
+
+  <link rel="stylesheet" href="css/style.css">
+  <script src="auth.js" defer></script>
+</head>
+
+<body>
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">✚</div>
+            <div>
+                <h2>Sentinela</h2>
+                <small>Sistema Hospitalar</small>
+            </div>
+        </div>
+
+        <div class="menu-title">Principal</div>
+        <nav class="menu">
+            <a href="admin2.html">▦ &nbsp; Dashboard</a>
+            <a href="atendimento.html">♙ &nbsp; Atendimento</a>
+            <a href="triagem.html">♡ &nbsp; Triagem</a>
+            <a href="medico.html">⚕ &nbsp; Painel médico</a>
+            <a href="alta.html">▤ &nbsp; Altas hospitalares</a>
+        </nav>
+
+        <div class="menu-title">Gestão hospitalar</div>
+        <nav class="menu">
+            <a href="almoxarifado.html" class="active">▣ &nbsp; Almoxarifado</a>
+            <a href="admin2.html">⚙ &nbsp; Administração</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <strong>PROJETO SENTINELA</strong><br>
+            Gestão e controle hospitalar<br>
+            Versão 1.0
+        </div>
+    </aside>
+
+    <main class="main">
+        <header class="topbar">
+            <div>
+                <strong>Almoxarifado</strong><br>
+                <small>Gestão de materiais e suprimentos</small>
+            </div>
+
+            <div class="user">
+                <div class="avatar">AL</div>
+                <div>
+                    <strong>Almoxarife</strong><br>
+                    <small>Controle de estoque</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="content">
+            <div class="page-heading">
+                <div>
+                    <h1>Controle de estoque</h1>
+                    <p>Gerencie materiais, medicamentos e suprimentos do hospital.</p>
+                </div>
+
+                <button class="btn btn-primary" onclick="abrirModal()">
+                    + Cadastrar material
+                </button>
+            </div>
+
+            <div class="notice">
+                <strong>⚠ Atenção:</strong> acompanhe os níveis de estoque e as
+                datas de validade para evitar a falta de materiais essenciais.
+                Os dados exibidos nesta versão são armazenados neste navegador.
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Itens cadastrados</span>
+                        <span class="stat-icon">▣</span>
+                    </div>
+                    <h2 id="totalItens">0</h2>
+                    <small>Tipos de produtos registrados</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Unidades em estoque</span>
+                        <span class="stat-icon">▤</span>
+                    </div>
+                    <h2 id="totalUnidades">0</h2>
+                    <small>Total de unidades disponíveis</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Estoque baixo</span>
+                        <span class="stat-icon">⚠</span>
+                    </div>
+                    <h2 id="estoqueBaixo">0</h2>
+                    <small>Itens no mínimo ou abaixo dele</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Itens vencidos</span>
+                        <span class="stat-icon">◷</span>
+                    </div>
+                    <h2 id="itensVencidos">0</h2>
+                    <small>Produtos com validade expirada</small>
+                </div>
+            </div>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <h3>Materiais cadastrados</h3>
+                    <div class="filters">
+                        <input
+                            type="search"
+                            id="pesquisa"
+                            class="search"
+                            placeholder="Buscar material ou código..."
+                            oninput="renderizar()"
+                        >
+
+                        <select id="filtroCategoria" onchange="renderizar()">
+                            <option value="">Todas as categorias</option>
+                            <option value="Medicamentos">Medicamentos</option>
+                            <option value="Descartáveis">Descartáveis</option>
+                            <option value="Equipamentos">Equipamentos</option>
+                            <option value="Higiene">Higiene</option>
+                            <option value="EPIs">EPIs</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+
+                        <select id="filtroStatus" onchange="renderizar()">
+                            <option value="">Todos os status</option>
+                            <option value="ok">Normal</option>
+                            <option value="baixo">Estoque baixo</option>
+                            <option value="vencido">Vencido</option>
+                            <option value="esgotado">Esgotado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Material / Código</th>
+                                <th>Categoria</th>
+                                <th>Quantidade</th>
+                                <th>Estoque mínimo</th>
+                                <th>Validade</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaEstoque"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <h3>Movimentações recentes</h3>
+                    <button class="btn btn-light" onclick="exportarCSV()">
+                        Exportar estoque CSV
+                    </button>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Data e hora</th>
+                                <th>Material</th>
+                                <th>Movimentação</th>
+                                <th>Quantidade</th>
+                                <th>Responsável</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaMovimentos"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <div class="footer">
+                Projeto Sentinela · Sistema Hospitalar · Módulo de Almoxarifado
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- MODAL DE CADASTRO -->
+<div class="modal" id="modalMaterial">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="tituloModal">Cadastrar material</h3>
+            <button class="close" onclick="fecharModal()">×</button>
+        </div>
+
+        <form id="formMaterial" class="modal-body">
+            <div class="form-grid">
+                <div class="field full">
+                    <label for="nome">Nome do material *</label>
+                    <input id="nome" required maxlength="100"
+                           placeholder="Ex.: Luvas descartáveis">
+                </div>
+
+                <div class="field">
+                    <label for="codigo">Código *</label>
+                    <input id="codigo" required maxlength="30"
+                           placeholder="Ex.: MAT-001">
+                </div>
+
+                <div class="field">
+                    <label for="categoria">Categoria *</label>
+                    <select id="categoria" required>
+                        <option value="">Selecione</option>
+                        <option>Medicamentos</option>
+                        <option>Descartáveis</option>
+                        <option>Equipamentos</option>
+                        <option>Higiene</option>
+                        <option>EPIs</option>
+                        <option>Outros</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="quantidade">Quantidade atual *</label>
+                    <input id="quantidade" type="number" min="0"
+                           step="1" required value="0">
+                </div>
+
+                <div class="field">
+                    <label for="minimo">Estoque mínimo *</label>
+                    <input id="minimo" type="number" min="0"
+                           step="1" required value="10">
+                </div>
+
+                <div class="field">
+                    <label for="validade">Data de validade</label>
+                    <input id="validade" type="date">
+                </div>
+
+                <div class="field">
+                    <label for="unidade">Unidade de medida *</label>
+                    <select id="unidade" required>
+                        <option value="unidades">Unidades</option>
+                        <option value="caixas">Caixas</option>
+                        <option value="pacotes">Pacotes</option>
+                        <option value="frascos">Frascos</option>
+                        <option value="litros">Litros</option>
+                        <option value="pares">Pares</option>
+                    </select>
+                </div>
+
+                <div class="field full">
+                    <label for="observacao">Observações</label>
+                    <input id="observacao" maxlength="250"
+                           placeholder="Informações adicionais (opcional)">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-light"
+                        onclick="fecharModal()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">
+                    Salvar material
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL DE ENTRADA E SAÍDA -->
+<div class="modal" id="modalMovimento">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>Registrar movimentação</h3>
+            <button class="close" onclick="fecharMovimento()">×</button>
+        </div>
+
+        <form id="formMovimento" class="modal-body">
+            <div class="form-grid">
+                <div class="field full">
+                    <label>Material selecionado</label>
+                    <input id="movNome" readonly>
+                </div>
+
+                <div class="field">
+                    <label for="tipoMovimento">Tipo *</label>
+                    <select id="tipoMovimento" required>
+                        <option value="Entrada">Entrada</option>
+                        <option value="Saída">Saída</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="qtdMovimento">Quantidade *</label>
+                    <input id="qtdMovimento" type="number"
+                           min="1" step="1" required>
+                </div>
+
+                <div class="field full">
+                    <label for="responsavel">Responsável *</label>
+                    <input id="responsavel" required maxlength="80"
+                           placeholder="Nome do responsável">
+                </div>
+
+                <div class="field full">
+                    <label for="motivo">Motivo da movimentação *</label>
+                    <input id="motivo" required maxlength="150"
+                           placeholder="Ex.: Reposição ou uso na enfermaria">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-light"
+                        onclick="fecharMovimento()">Cancelar</button>
+                <button type="submit" class="btn btn-primary">
+                    Confirmar movimentação
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+let materiais = [];
+let movimentos = [];
+let materialEditando = null;
+let materialMovimento = null;
+
+async function api(url, options = {}) {
+    const response = await fetch(url, { ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.erro || `Falha na API (${response.status})`);
+    return data;
+}
+async function migrarEstoqueLegado(estoqueServidor) {
+    // Migra uma única vez os cadastros antigos do localStorage para o JSON do servidor.
+    // O legado não é apagado; mantenha-o como cópia até conferir os dados.
+    if (estoqueServidor.length || localStorage.getItem("sentinela_estoque_migrado_v1")) return estoqueServidor;
+    try {
+        const antigos = JSON.parse(localStorage.getItem("sentinela_almoxarifado_v1") || "[]");
+        if (!Array.isArray(antigos) || !antigos.length) return estoqueServidor;
+        for (const item of antigos) {
+            await api("/estoque", { method: "POST", body: JSON.stringify({
+                nome: item.nome, codigo: item.codigo, categoria: item.categoria,
+                quantidade: Number(item.quantidade || 0), minimo: Number(item.minimo || 0),
+                validade: item.validade || "", unidade: item.unidade || "unidade",
+                observacao: item.observacao || ""
+            }) });
+        }
+        localStorage.setItem("sentinela_estoque_migrado_v1", new Date().toISOString());
+        return await api("/estoque");
+    } catch (erro) {
+        console.error("Migração do estoque local não concluída:", erro);
+        throw new Error(`Falha ao migrar o estoque antigo: ${erro.message}. Os dados locais foram preservados.`);
+    }
+}
+async function carregarDados() {
+    try {
+        let [estoque, historico] = await Promise.all([api("/estoque"), api("/movimentacoes-estoque")]);
+        estoque = await migrarEstoqueLegado(estoque);
+        materiais = Array.isArray(estoque) ? estoque : [];
+        movimentos = Array.isArray(historico) ? historico : [];
+        renderizar();
+    } catch (erro) {
+        console.error(erro);
+        alert(`Não foi possível carregar o almoxarifado: ${erro.message}`);
+    }
+}
+function escapar(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function dataAtual() { return new Date().toISOString().slice(0, 16); }
+function formatarData(data) {
+    if (!data) return "Não informada";
+    const partes = String(data).split("T")[0].split("-");
+    return partes.length === 3 ? `${partes[2]}/${partes[1]}/${partes[0]}` : data;
+}
+function vencido(item) { return !!item.validade && item.validade < new Date().toISOString().slice(0, 10); }
+function statusItem(item) {
+    if (vencido(item)) return "vencido";
+    if (Number(item.quantidade) === 0) return "esgotado";
+    if (Number(item.quantidade) <= Number(item.minimo)) return "baixo";
+    return "ok";
+}
+function nomeStatus(status) { return ({ok:"Normal",baixo:"Estoque baixo",vencido:"Vencido",esgotado:"Esgotado"})[status] || status; }
+function classeStatus(status) { return ({ok:"badge-ok",baixo:"badge-low",vencido:"badge-expired",esgotado:"badge-out"})[status] || ""; }
+function atualizarIndicadores() {
+    document.getElementById("totalItens").textContent = materiais.length;
+    document.getElementById("totalUnidades").textContent = materiais.reduce((s, i) => s + Number(i.quantidade || 0), 0).toLocaleString("pt-BR");
+    document.getElementById("estoqueBaixo").textContent = materiais.filter(i => ["baixo","esgotado"].includes(statusItem(i))).length;
+    document.getElementById("itensVencidos").textContent = materiais.filter(vencido).length;
+}
+function renderizar() {
+    atualizarIndicadores();
+    const busca = document.getElementById("pesquisa").value.trim().toLowerCase();
+    const categoria = document.getElementById("filtroCategoria").value;
+    const filtro = document.getElementById("filtroStatus").value;
+    const lista = materiais.filter(i => (String(i.nome).toLowerCase().includes(busca) || String(i.codigo).toLowerCase().includes(busca)) && (!categoria || i.categoria === categoria) && (!filtro || statusItem(i) === filtro));
+    const tabela = document.getElementById("tabelaEstoque");
+    tabela.innerHTML = lista.length ? lista.map(item => {
+        const status = statusItem(item);
+        return `<tr><td><div class="item-name">${escapar(item.nome)}</div><div class="item-code">Cód. ${escapar(item.codigo)}</div></td><td>${escapar(item.categoria)}</td><td>${Number(item.quantidade)} ${escapar(item.unidade)}</td><td>${Number(item.minimo)}</td><td>${formatarData(item.validade)}</td><td><span class="badge ${classeStatus(status)}">${nomeStatus(status)}</span></td><td><div class="actions"><button class="action-btn" onclick="abrirMovimento('${escapar(item.id)}')">± Estoque</button><button class="action-btn" onclick="editarMaterial('${escapar(item.id)}')">Editar</button><button class="action-btn" onclick="excluirMaterial('${escapar(item.id)}')">Excluir</button></div></td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="empty">Nenhum material encontrado.</td></tr>`;
+    renderizarMovimentos();
+}
+function renderizarMovimentos() {
+    const tabela = document.getElementById("tabelaMovimentos");
+    tabela.innerHTML = movimentos.length ? movimentos.slice(0, 20).map(m => `<tr><td>${new Date(m.data).toLocaleString("pt-BR")}</td><td>${escapar(m.nome)}</td><td><span class="badge ${m.tipo === "Entrada" ? "badge-ok" : "badge-low"}">${escapar(m.tipo)}</span></td><td>${m.tipo === "Entrada" ? "+" : m.tipo === "Saída" ? "−" : "="}${Number(m.quantidade)}</td><td>${escapar(m.responsavel)}</td></tr>`).join("") : `<tr><td colspan="5" class="empty">Nenhuma movimentação registrada.</td></tr>`;
+}
+function abrirModal() {
+    materialEditando = null; document.getElementById("formMaterial").reset();
+    document.getElementById("quantidade").value = 0; document.getElementById("minimo").value = 10;
+    document.getElementById("tituloModal").textContent = "Cadastrar material"; document.getElementById("codigo").disabled = false;
+    document.getElementById("modalMaterial").classList.add("show");
+}
+function fecharModal() { document.getElementById("modalMaterial").classList.remove("show"); }
+function editarMaterial(id) {
+    const item = materiais.find(m => String(m.id) === String(id)); if (!item) return;
+    materialEditando = id; document.getElementById("tituloModal").textContent = "Editar material";
+    for (const [campo, valor] of Object.entries({nome:item.nome,codigo:item.codigo,categoria:item.categoria,quantidade:item.quantidade,minimo:item.minimo,validade:item.validade||"",unidade:item.unidade,observacao:item.observacao||""})) {
+        const el = document.getElementById(campo); if (el) el.value = valor;
+    }
+    document.getElementById("codigo").disabled = true; document.getElementById("quantidade").disabled = true;
+    document.getElementById("modalMaterial").classList.add("show");
+}
+document.getElementById("formMaterial").addEventListener("submit", async event => {
+    event.preventDefault();
+    const payload = {nome:document.getElementById("nome").value.trim(),codigo:document.getElementById("codigo").value.trim(),categoria:document.getElementById("categoria").value,quantidade:Number(document.getElementById("quantidade").value),minimo:Number(document.getElementById("minimo").value),validade:document.getElementById("validade").value,unidade:document.getElementById("unidade").value,observacao:document.getElementById("observacao").value.trim()};
+    try {
+        if (materialEditando) await api(`/estoque/${encodeURIComponent(materialEditando)}`, {method:"PUT",body:JSON.stringify(payload)});
+        else await api("/estoque", {method:"POST",body:JSON.stringify(payload)});
+        fecharModal(); document.getElementById("quantidade").disabled = false; await carregarDados();
+    } catch (e) { alert(e.message); }
+});
+async function excluirMaterial(id) {
+    const item = materiais.find(m => String(m.id) === String(id)); if (!item || !confirm(`Excluir ${item.nome}? O saldo precisa estar zerado.`)) return;
+    try { await api(`/estoque/${encodeURIComponent(id)}`, {method:"DELETE"}); await carregarDados(); } catch(e) { alert(e.message); }
+}
+function abrirMovimento(id) {
+    const item = materiais.find(m => String(m.id) === String(id)); if (!item) return;
+    materialMovimento = id; document.getElementById("formMovimento").reset();
+    document.getElementById("movNome").value = `${item.nome} — Estoque atual: ${item.quantidade} ${item.unidade}`;
+    document.getElementById("qtdMovimento").value = 1; document.getElementById("modalMovimento").classList.add("show");
+}
+function fecharMovimento() { document.getElementById("modalMovimento").classList.remove("show"); }
+document.getElementById("formMovimento").addEventListener("submit", async event => {
+    event.preventDefault();
+    const payload = {tipo:document.getElementById("tipoMovimento").value,quantidade:Number(document.getElementById("qtdMovimento").value),responsavel:document.getElementById("responsavel").value.trim(),motivo:document.getElementById("motivo").value.trim()};
+    try { await api(`/estoque/${encodeURIComponent(materialMovimento)}/movimentacoes`, {method:"POST",body:JSON.stringify(payload)}); fecharMovimento(); await carregarDados(); alert("Movimentação registrada."); }
+    catch(e) { alert(e.message); }
+});
+function exportarCSV() {
+    if (!materiais.length) return alert("Não há materiais para exportar.");
+    const cols=["Código","Nome","Categoria","Quantidade","Unidade","Estoque mínimo","Validade","Status"];
+    const rows=materiais.map(i=>[i.codigo,i.nome,i.categoria,i.quantidade,i.unidade,i.minimo,i.validade||"",nomeStatus(statusItem(i))]);
+    const csv=[cols,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
+    const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="estoque-sentinela.csv";a.click();URL.revokeObjectURL(url);
+}
+document.getElementById("modalMaterial").addEventListener("click",e=>{if(e.target.id==="modalMaterial")fecharModal();});
+document.getElementById("modalMovimento").addEventListener("click",e=>{if(e.target.id==="modalMovimento")fecharMovimento();});
+carregarDados();
+</script>
+</body>
+</html>

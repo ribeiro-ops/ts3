@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel Administrativo | Sentinela</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="auth.js" defer></script>
+</head>
+
+<body class="sentinela-admin">
+
+  <!-- MENU LATERAL -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">✚</div>
+      <div>
+        <strong>PROJETO SENTINELA</strong>
+        <span>Sistema Hospitalar</span>
+      </div>
+    </div>
+
+    <nav>
+      <button class="menu active" onclick="mostrarSecao('dashboard', this)">
+        📊 <span>Dashboard</span>
+      </button>
+
+      <button class="menu" onclick="mostrarSecao('pacientes', this)">
+        👥 <span>Pacientes</span>
+      </button>
+
+      <button class="menu" onclick="mostrarSecao('filas', this)">
+        📋 <span>Filas</span>
+      </button>
+
+      <button class="menu" onclick="mostrarSecao('historico', this)">
+        📝 <span>Histórico</span>
+      </button>
+      <button class="menu" onclick="mostrarSecao('usuarios', this)">
+        👤 <span>Usuários</span>
+      </button>
+    </nav>
+
+    <div class="usuario">
+      <div class="avatar">A</div>
+      <div>
+        <strong id="nomeAdmin">Administrador</strong>
+        <small>Painel administrativo</small>
+      </div>
+    </div>
+
+    <button class="logout" onclick="sair()">↪ Sair</button>
+  </aside>
+
+  <!-- CONTEÚDO -->
+  <main class="main">
+
+    <!-- CABEÇALHO -->
+    <header class="header">
+      <div>
+        <span class="titulo-pequeno">ADMINISTRAÇÃO</span>
+        <h1>Painel Administrativo</h1>
+        <p>Visão geral do funcionamento hospitalar.</p>
+      </div>
+
+      <button onclick="carregarDashboard()">↻ Atualizar dados</button>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="secao ativa dashboard-sentinela">
+      <div class="dashboard-topline">
+        <div>
+          <span class="dash-eyebrow">CENTRO DE CONTROLE</span>
+          <h2>Visão geral</h2>
+          <p>Acompanhamento em tempo real do fluxo hospitalar.</p>
+        </div>
+        <span class="dash-live"><i></i> Dados do sistema</span>
+      </div>
+
+      <div class="dash-kpis">
+        <article class="dash-kpi dash-kpi-highlight">
+          <span><i class="kpi-symbol">▦</i> Pacientes cadastrados</span>
+          <strong id="totalPacientes">0</strong>
+          <small>Registros no sistema</small>
+        </article>
+        <article class="dash-kpi">
+          <span><i class="kpi-symbol">◷</i> Aguardando triagem</span>
+          <strong id="aguardandoTriagem">0</strong>
+          <small>Na fila de classificação</small>
+        </article>
+        <article class="dash-kpi">
+          <span><i class="kpi-symbol">✚</i> Aguardando médico</span>
+          <strong id="aguardandoMedico">0</strong>
+          <small>Prontos para consulta</small>
+        </article>
+        <article class="dash-kpi">
+          <span><i class="kpi-symbol">⇢</i> Aguardando alta</span>
+          <strong id="aguardandoAlta">0</strong>
+          <small>Em etapa de encerramento</small>
+        </article>
+        <article class="dash-kpi">
+          <span><i class="kpi-symbol">✓</i> Atendimentos finalizados</span>
+          <strong id="finalizados">0</strong>
+          <small>Fluxos concluídos</small>
+        </article>
+      </div>
+
+      <div class="dash-panels dash-panels-main">
+        <article class="dash-panel dash-flow-panel">
+          <div class="dash-panel-heading">
+            <div><span class="dash-eyebrow">ACOMPANHAMENTO</span><h3>Fluxo de atendimento</h3></div>
+            <span class="dash-panel-note">Pacientes por etapa</span>
+          </div>
+          <div class="dash-flow-list">
+            <div class="dash-flow-row"><div><span>Triagem</span><strong id="fluxoTriagem">0</strong></div><div class="dash-track"><i id="barraTriagem"></i></div></div>
+            <div class="dash-flow-row"><div><span>Atendimento médico</span><strong id="fluxoMedico">0</strong></div><div class="dash-track"><i id="barraMedico"></i></div></div>
+            <div class="dash-flow-row"><div><span>Aguardando alta</span><strong id="fluxoAlta">0</strong></div><div class="dash-track"><i id="barraAlta"></i></div></div>
+            <div class="dash-flow-row"><div><span>Finalizados</span><strong id="fluxoFinalizados">0</strong></div><div class="dash-track"><i id="barraFinalizados"></i></div></div>
+          </div>
+          <div class="dash-flow-footer"><span>Total de consultas</span><strong id="totalConsultas">0</strong></div>
+        </article>
+
+        <article class="dash-panel dash-risk-panel">
+          <div class="dash-panel-heading">
+            <div><span class="dash-eyebrow">TRIAGEM</span><h3>Classificação de risco</h3></div>
+            <span class="dash-panel-note">Registros existentes</span>
+          </div>
+          <div class="dash-risk-content">
+            <div class="risk-donut" id="riskDonut" role="img" aria-label="Distribuição das classificações de risco"><div><strong id="totalTriagens">0</strong><small>triagens</small></div></div>
+            <div class="risk-legend">
+              <div><i class="risk-dot risk-green"></i><span>Risco verde</span><strong id="riscoVerde">0</strong></div>
+              <div><i class="risk-dot risk-yellow"></i><span>Risco amarelo</span><strong id="riscoAmarelo">0</strong></div>
+              <div><i class="risk-dot risk-red"></i><span>Risco vermelho</span><strong id="riscoVermelho">0</strong></div>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="dash-panels dash-panels-bottom">
+        <article class="dash-panel dash-recent-panel">
+          <div class="dash-panel-heading">
+            <div><span class="dash-eyebrow">MOVIMENTAÇÃO</span><h3>Últimos pacientes cadastrados</h3></div>
+            <button class="dash-text-button" onclick="mostrarSecao('pacientes', document.querySelector('.menu:nth-child(2)'))">Ver pacientes →</button>
+          </div>
+          <div class="tabela-container dash-table-wrap">
+            <table><thead><tr><th>Paciente</th><th>Motivo</th><th>Status</th><th>Data</th></tr></thead>
+              <tbody id="ultimosPacientes"><tr><td colspan="4">Carregando...</td></tr></tbody>
+            </table>
+          </div>
+        </article>
+        <article class="dash-panel dash-tv-panel">
+          <div class="dash-panel-heading"><div><span class="dash-eyebrow">COMUNICAÇÃO</span><h3>Chamada atual</h3></div><span class="tv-pulse"></span></div>
+          <div id="tv" class="dash-tv-content">Nenhuma chamada no momento.</div>
+          <div class="dash-tv-caption">Painel de chamadas da recepção</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PACIENTES -->
+    <section id="pacientes" class="secao">
+      <div class="painel">
+        <h2>Pacientes cadastrados</h2>
+
+        <input
+          type="text"
+          id="pesquisa"
+          placeholder="Pesquisar paciente..."
+          oninput="renderizarPacientes()"
+        >
+
+        <div class="tabela-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Nome</th>
+                <th>Telefone</th>
+                <th>Convênio</th>
+                <th>Motivo</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+
+            <tbody id="todosPacientes">
+              <tr>
+                <td colspan="5">Carregando...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- FILAS -->
+    <section id="filas" class="secao">
+
+      <div class="cards">
+        <div class="card">
+          <span>Fila de triagem</span>
+          <strong id="numeroTriagem">0</strong>
+        </div>
+
+        <div class="card">
+          <span>Fila médica</span>
+          <strong id="numeroMedico">0</strong>
+        </div>
+
+        <div class="card">
+          <span>Aguardando alta</span>
+          <strong id="numeroAlta">0</strong>
+        </div>
+      </div>
+
+      <div class="painel">
+        <h2>Pacientes aguardando triagem</h2>
+        <div id="filaTriagem"></div>
+      </div>
+
+      <div class="painel">
+        <h2>Pacientes aguardando atendimento médico</h2>
+        <div id="filaMedico"></div>
+      </div>
+
+      <div class="painel">
+        <h2>Pacientes aguardando alta</h2>
+        <div id="filaAlta"></div>
+      </div>
+
+    </section>
+
+    <!-- USUÁRIOS -->
+    <section id="usuarios" class="secao">
+      <div class="painel">
+        <h2>Gerenciar usuários</h2>
+        <p>O administrador pode criar e excluir contas dos setores.</p>
+        <form id="formUsuario" style="display:grid;gap:10px;max-width:520px">
+          <input id="novoUsuario" placeholder="Nome de usuário" required maxlength="40">
+          <input id="nomeUsuario" placeholder="Nome completo" maxlength="100">
+          <input id="senhaUsuario" type="password" placeholder="Senha" required minlength="3">
+          <select id="tipoUsuario" required><option value="">Selecione o perfil</option><option value="admin">Administrador</option><option value="atendimento">Atendimento</option><option value="triagem">Triagem</option><option value="medico">Médico</option><option value="medicacoes">Medicações</option></select>
+          <button type="submit">Criar usuário</button>
+        </form>
+        <p id="mensagemUsuarios" role="status"></p>
+        <div id="listaUsuarios">Carregando usuários...</div>
+      </div>
+    </section>
+
+    <!-- HISTÓRICO -->
+    <section id="historico" class="secao">
+      <div class="painel">
+        <h2>📝 Histórico de atendimentos</h2>
+        <p>Consultas e altas registradas.</p>
+        <div id="historicoConteudo" class="historico"></div>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+const API = "";
+const usuarioAtual = JSON.parse(localStorage.getItem("sentinela_usuario") || "null");
+const cabecalhoAdmin = { "Content-Type": "application/json", "x-sentinela-tipo": usuarioAtual?.tipo || "" };
+
+let pacientes = [];
+let triagens = [];
+let consultas = [];
+let altas = [];
+let chamadaTV = null;
+
+// ======================================================
+// FUNÇÕES AUXILIARES
+// ======================================================
+
+async function buscarAPI(url) {
+  const resposta = await fetch(`${API}${url}`, { headers: url === "/usuarios" ? cabecalhoAdmin : {} });
+
+  if (!resposta.ok) {
+    throw new Error(`Erro ao acessar ${url}: ${resposta.status}`);
+  }
+
+  return resposta.json();
+}
+
+function escaparHTML(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, caractere => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[caractere]);
+}
+
+function formatarData(data) {
+  if (!data) return "-";
+
+  const dataObj = new Date(data);
+
+  if (Number.isNaN(dataObj.getTime())) return "-";
+
+  return dataObj.toLocaleString("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short"
+  });
+}
+
+function nomeStatus(status) {
+  const nomes = {
+    triagem: "Aguardando triagem",
+    aguardando_medico: "Aguardando médico",
+    aguardando_alta: "Aguardando alta",
+    finalizado: "Finalizado"
+  };
+
+  return nomes[status] || status || "Não informado";
+}
+
+function obterStatus(paciente) {
+  return paciente.status || paciente.situacao || "";
+}
+
+function obterNome(paciente) {
+  return paciente.nome || paciente.nomePaciente || "Sem nome";
+}
+
+function mostrarSecao(id, botao) {
+  document.querySelectorAll(".secao").forEach(secao => {
+    secao.classList.remove("ativa");
+  });
+
+  const secao = document.getElementById(id);
+
+  if (secao) {
+    secao.classList.add("ativa");
+  }
+
+  document.querySelectorAll(".menu").forEach(menu => {
+    menu.classList.remove("active");
+  });
+
+  if (botao) {
+    botao.classList.add("active");
+  }
+}
+
+// ======================================================
+// CARREGAR DADOS DO SERVIDOR
+// ======================================================
+
+async function carregarDashboard() {
+  try {
+    const resultados = await Promise.allSettled([
+      buscarAPI("/pacientes"),
+      buscarAPI("/triagens"),
+      buscarAPI("/consulta"),
+      buscarAPI("/altas"),
+      buscarAPI("/tv/chamada")
+    ]);
+
+    pacientes = resultados[0].status === "fulfilled"
+      ? normalizarLista(resultados[0].value)
+      : [];
+
+    triagens = resultados[1].status === "fulfilled"
+      ? normalizarLista(resultados[1].value)
+      : [];
+
+    consultas = resultados[2].status === "fulfilled"
+      ? normalizarLista(resultados[2].value)
+      : [];
+
+    altas = resultados[3].status === "fulfilled"
+      ? normalizarLista(resultados[3].value)
+      : [];
+
+    chamadaTV = resultados[4].status === "fulfilled"
+      ? resultados[4].value
+      : null;
+
+    atualizarDashboard();
+    renderizarPacientes();
+    renderizarFilas();
+    renderizarHistorico();
+    renderizarTV();
+
+  } catch (erro) {
+    console.error("Erro ao carregar painel:", erro);
+    alert("Não foi possível carregar os dados do painel.");
+  }
+}
+
+function normalizarLista(dados) {
+  if (Array.isArray(dados)) return dados;
+
+  if (dados && Array.isArray(dados.pacientes)) return dados.pacientes;
+  if (dados && Array.isArray(dados.triagens)) return dados.triagens;
+  if (dados && Array.isArray(dados.consultas)) return dados.consultas;
+  if (dados && Array.isArray(dados.altas)) return dados.altas;
+  if (dados && Array.isArray(dados.dados)) return dados.dados;
+
+  return [];
+}
+
+// ======================================================
+// ATUALIZAR INDICADORES
+// ======================================================
+
+function atualizarDashboard() {
+  const total = pacientes.length;
+
+  const filaTriagem = pacientes.filter(p =>
+    obterStatus(p) === "triagem"
+  );
+
+  const filaMedico = pacientes.filter(p =>
+    obterStatus(p) === "aguardando_medico"
+  );
+
+  const filaAlta = pacientes.filter(p =>
+    obterStatus(p) === "aguardando_alta"
+  );
+
+  const finalizadosLista = pacientes.filter(p =>
+    obterStatus(p) === "finalizado"
+  );
+
+  document.getElementById("totalPacientes").textContent = total;
+  document.getElementById("aguardandoTriagem").textContent = filaTriagem.length;
+  document.getElementById("aguardandoMedico").textContent = filaMedico.length;
+  document.getElementById("aguardandoAlta").textContent = filaAlta.length;
+  document.getElementById("finalizados").textContent = finalizadosLista.length;
+  document.getElementById("totalConsultas").textContent = consultas.length;
+
+  document.getElementById("fluxoTriagem").textContent = filaTriagem.length;
+  document.getElementById("fluxoMedico").textContent = filaMedico.length;
+  document.getElementById("fluxoAlta").textContent = filaAlta.length;
+  document.getElementById("fluxoFinalizados").textContent = finalizadosLista.length;
+
+  atualizarBarra("barraTriagem", filaTriagem.length, total);
+  atualizarBarra("barraMedico", filaMedico.length, total);
+  atualizarBarra("barraAlta", filaAlta.length, total);
+  atualizarBarra("barraFinalizados", finalizadosLista.length, total);
+
+  const verdes = triagens.filter(t =>
+    String(t.risco || t.classificacao || "").toLowerCase().includes("verde")
+  ).length;
+
+  const amarelos = triagens.filter(t =>
+    String(t.risco || t.classificacao || "").toLowerCase().includes("amarelo")
+  ).length;
+
+  const vermelhos = triagens.filter(t =>
+    String(t.risco || t.classificacao || "").toLowerCase().includes("vermelho")
+  ).length;
+
+  document.getElementById("riscoVerde").textContent = verdes;
+  document.getElementById("riscoAmarelo").textContent = amarelos;
+  document.getElementById("riscoVermelho").textContent = vermelhos;
+  document.getElementById("totalTriagens").textContent = triagens.length;
+
+  const totalRiscos = verdes + amarelos + vermelhos;
+  const pctVerde = totalRiscos ? (verdes / totalRiscos) * 100 : 0;
+  const pctAmarelo = totalRiscos ? (amarelos / totalRiscos) * 100 : 0;
+  const pctVermelho = totalRiscos ? (vermelhos / totalRiscos) * 100 : 0;
+  const inicioAmarelo = pctVerde;
+  const inicioVermelho = pctVerde + pctAmarelo;
+  const donut = document.getElementById("riskDonut");
+  if (donut) {
+    donut.style.background = totalRiscos
+      ? `conic-gradient(#56b88a 0 ${pctVerde}%, #e8b85e ${inicioAmarelo}% ${inicioVermelho}%, #e56d75 ${inicioVermelho}% 100%)`
+      : "conic-gradient(#39445b 0 100%)";
+  }
+
+  renderizarUltimosPacientes();
+}
+
+function atualizarBarra(id, quantidade, total) {
+  const barra = document.getElementById(id);
+
+  if (!barra) return;
+
+  const porcentagem = total > 0
+    ? (quantidade / total) * 100
+    : 0;
+
+  barra.style.width = `${porcentagem}%`;
+}
+
+// ======================================================
+// ÚLTIMOS PACIENTES
+// ======================================================
+
+function renderizarUltimosPacientes() {
+  const tbody = document.getElementById("ultimosPacientes");
+
+  const recentes = [...pacientes]
+    .sort((a, b) => {
+      return new Date(b.data || b.createdAt || 0) -
+             new Date(a.data || a.createdAt || 0);
+    })
+    .slice(0, 5);
+
+  if (!recentes.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="4">Nenhum paciente cadastrado.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = recentes.map(p => `
+    <tr>
+      <td>${escaparHTML(obterNome(p))}</td>
+      <td>${escaparHTML(p.motivo || "-")}</td>
+      <td>${escaparHTML(nomeStatus(obterStatus(p)))}</td>
+      <td>${escaparHTML(formatarData(p.data || p.createdAt))}</td>
+    </tr>
+  `).join("");
+}
+
+// ======================================================
+// LISTA DE PACIENTES
+// ======================================================
+
+function renderizarPacientes() {
+  const tbody = document.getElementById("todosPacientes");
+  const pesquisa = (
+    document.getElementById("pesquisa")?.value || ""
+  ).toLowerCase();
+
+  const filtrados = pacientes.filter(p => {
+    const nome = obterNome(p).toLowerCase();
+    const motivo = String(p.motivo || "").toLowerCase();
+
+    return nome.includes(pesquisa) || motivo.includes(pesquisa);
+  });
+
+  if (!filtrados.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5">Nenhum paciente encontrado.</td>
+      </tr>
+    `;
+    return;
+  }
+
+  tbody.innerHTML = filtrados.map(p => `
+    <tr>
+      <td>${escaparHTML(obterNome(p))}</td>
+      <td>${escaparHTML(p.telefone || "-")}</td>
+      <td>${escaparHTML(p.convenio || "-")}</td>
+      <td>${escaparHTML(p.motivo || "-")}</td>
+      <td>${escaparHTML(nomeStatus(obterStatus(p)))}</td>
+    </tr>
+  `).join("");
+}
+
+// ======================================================
+// FILAS DE ATENDIMENTO
+// ======================================================
+
+function renderizarFilas() {
+  const filaTriagem = pacientes.filter(p =>
+    obterStatus(p) === "triagem"
+  );
+
+  const filaMedico = pacientes.filter(p =>
+    obterStatus(p) === "aguardando_medico"
+  );
+
+  const filaAlta = pacientes.filter(p =>
+    obterStatus(p) === "aguardando_alta"
+  );
+
+  document.getElementById("numeroTriagem").textContent =
+    filaTriagem.length;
+
+  document.getElementById("numeroMedico").textContent =
+    filaMedico.length;
+
+  document.getElementById("numeroAlta").textContent =
+    filaAlta.length;
+
+  document.getElementById("filaTriagem").innerHTML =
+    montarListaFila(filaTriagem);
+
+  document.getElementById("filaMedico").innerHTML =
+    montarListaFila(filaMedico);
+
+  document.getElementById("filaAlta").innerHTML =
+    montarListaFila(filaAlta);
+}
+
+function montarListaFila(lista) {
+  if (!lista.length) {
+    return "<p>Nenhum paciente nesta fila.</p>";
+  }
+
+  return `
+    <div class="lista-fila">
+      ${lista.map(p => `
+        <div class="item-fila">
+          <strong>${escaparHTML(obterNome(p))}</strong>
+          <span>${escaparHTML(p.motivo || "Sem motivo informado")}</span>
+        </div>
+      `).join("")}
+    </div>
+  `;
+}
+
+// ======================================================
+// HISTÓRICO
+// ======================================================
+
+function renderizarHistorico() {
+  const container = document.getElementById("historicoConteudo");
+
+  const registros = [
+    ...consultas.map(c => ({
+      tipo: "Consulta",
+      nome: c.nome || c.pacienteNome || "Paciente",
+      data: c.data || c.createdAt,
+      descricao: c.diagnostico || c.descricao || "Consulta registrada"
+    })),
+
+    ...altas.map(a => ({
+      tipo: "Alta",
+      nome: a.nome || a.pacienteNome || "Paciente",
+      data: a.data || a.createdAt,
+      descricao: a.orientacoes || a.observacoes || "Alta registrada"
+    }))
+  ];
+
+  registros.sort((a, b) =>
+    new Date(b.data || 0) - new Date(a.data || 0)
+  );
+
+  if (!registros.length) {
+    container.innerHTML = "<p>Nenhum registro encontrado.</p>";
+    return;
+  }
+
+  container.innerHTML = registros.map(r => `
+    <div class="historico-item">
+      <strong>${escaparHTML(r.tipo)} - ${escaparHTML(r.nome)}</strong>
+      <p>${escaparHTML(r.descricao)}</p>
+      <small>${escaparHTML(formatarData(r.data))}</small>
+    </div>
+  `).join("");
+}
+
+// ======================================================
+// CHAMADA DA TV
+// ======================================================
+
+function renderizarTV() {
+  const elemento = document.getElementById("tv");
+
+  if (!chamadaTV) {
+    elemento.textContent = "Nenhuma chamada no momento.";
+    return;
+  }
+
+  const chamada = chamadaTV.chamada || chamadaTV;
+
+  if (!chamada || typeof chamada !== "object") {
+    elemento.textContent = "Nenhuma chamada no momento.";
+    return;
+  }
+
+  elemento.innerHTML = `
+    <strong>
+      ${escaparHTML(chamada.nome || chamada.paciente || "Paciente")}
+    </strong>
+    <p>
+      Consultório:
+      ${escaparHTML(chamada.consultorio || chamada.local || "-")}
+    </p>
+  `;
+}
+
+// ======================================================
+// SAIR DO SISTEMA
+// ======================================================
+
+function sair() {
+  if (confirm("Deseja realmente sair do sistema?")) {
+    if (window.sairSistema) window.sairSistema();
+    else window.location.href = "index.html";
+  }
+}
+
+// ======================================================
+// INICIALIZAÇÃO
+// ======================================================
+
+async function carregarUsuarios() {
+  const area = document.getElementById("listaUsuarios");
+  if (!area) return;
+  try {
+    const usuarios = await buscarAPI("/usuarios");
+    area.innerHTML = usuarios.map(u => `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:10px;border-bottom:1px solid #ddd"><span><strong>${escaparHTML(u.nome)}</strong> — ${escaparHTML(u.usuario)} (${escaparHTML(u.tipo)}) · ${u.ativo ? "Ativo" : "Inativo"}</span><span>${u.usuario.toLowerCase() === "adm" ? "Conta principal" : `<button type="button" onclick="editarUsuario('${encodeURIComponent(u.usuario)}','${escaparHTML(u.nome)}','${escaparHTML(u.tipo)}')">Editar</button> <button type="button" onclick="alternarUsuario('${encodeURIComponent(u.usuario)}',${!u.ativo})">${u.ativo ? "Desativar" : "Ativar"}</button> <button type="button" onclick="excluirUsuario('${encodeURIComponent(u.usuario)}')">Excluir</button>`}</span></div>`).join("") || "Nenhum usuário cadastrado.";
+  } catch (e) { area.textContent = e.message; }
+}
+
+async function editarUsuario(usuario, nomeAtual, tipoAtual) {
+  const nome = prompt("Nome do usuário:", nomeAtual); if (nome === null) return;
+  const tipo = prompt("Perfil (admin, atendimento, triagem, medico, medicacoes):", tipoAtual); if (tipo === null) return;
+  const senha = prompt("Nova senha (deixe vazio para manter a atual):", ""); if (senha === null) return;
+  try { const r = await fetch(`/usuarios/${usuario}`, { method: "PUT", headers: cabecalhoAdmin, body: JSON.stringify({ nome, tipo, ...(senha ? { senha } : {}) }) }); const d = await r.json(); if (!r.ok) throw new Error(d.erro || "Falha ao editar"); document.getElementById("mensagemUsuarios").textContent = "Usuário atualizado."; carregarUsuarios(); } catch(e) { document.getElementById("mensagemUsuarios").textContent = e.message; }
+}
+async function alternarUsuario(usuario, ativo) {
+  try { const r = await fetch(`/usuarios/${usuario}`, { method: "PUT", headers: cabecalhoAdmin, body: JSON.stringify({ ativo }) }); const d = await r.json(); if (!r.ok) throw new Error(d.erro || "Falha ao atualizar status"); carregarUsuarios(); } catch(e) { document.getElementById("mensagemUsuarios").textContent = e.message; }
+}
+
+async function excluirUsuario(usuario) {
+  if (!confirm("Deseja excluir este usuário?")) return;
+  try { const r = await fetch(`/usuarios/${usuario}`, { method: "DELETE", headers: cabecalhoAdmin }); const d = await r.json(); if (!r.ok) throw new Error(d.erro || "Falha ao excluir"); document.getElementById("mensagemUsuarios").textContent = d.mensagem; carregarUsuarios(); } catch(e) { document.getElementById("mensagemUsuarios").textContent = e.message; }
+}
+document.getElementById("formUsuario")?.addEventListener("submit", async e => {
+  e.preventDefault(); const payload = { usuario: document.getElementById("novoUsuario").value.trim(), nome: document.getElementById("nomeUsuario").value.trim(), senha: document.getElementById("senhaUsuario").value, tipo: document.getElementById("tipoUsuario").value };
+  try { const r = await fetch("/usuarios", { method: "POST", headers: cabecalhoAdmin, body: JSON.stringify(payload) }); const d = await r.json(); if (!r.ok) throw new Error(d.erro || "Falha ao criar usuário"); document.getElementById("mensagemUsuarios").textContent = "Usuário criado com sucesso."; e.target.reset(); carregarUsuarios(); } catch(err) { document.getElementById("mensagemUsuarios").textContent = err.message; }
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+  carregarDashboard();
+  if (usuarioAtual?.tipo === "admin") carregarUsuarios();
+  else { const botao = [...document.querySelectorAll(".menu")].find(b => b.textContent.includes("Usuários")); if (botao) botao.style.display = "none"; }
+
+  // Atualiza os dados automaticamente a cada 15 segundos.
+  setInterval(carregarDashboard, 15000);
+});
+</script>
+
+</body>
+</html>

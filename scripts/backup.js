@@ -1,0 +1,11 @@
+const fs = require('fs');
+const path = require('path');
+const origem = path.join(__dirname, '..', 'backend', 'db.json');
+const pasta = path.join(__dirname, '..', 'backups');
+if (!fs.existsSync(origem)) throw new Error('backend/db.json não encontrado.');
+fs.mkdirSync(pasta, { recursive: true });
+const nome = `db-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+const destino = path.join(pasta, nome);
+const dados = JSON.parse(fs.readFileSync(origem, 'utf8'));
+fs.writeFileSync(destino, JSON.stringify(dados, null, 2), { mode: 0o600 });
+console.log(`Backup criado: ${destino}`);

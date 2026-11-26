@@ -1,0 +1,41 @@
+{
+  "usuarios": [
+    {
+      "usuario": "triagem",
+      "senha": "123",
+      "tipo": "triagem"
+    },
+    {
+      "usuario": "medico",
+      "senha": "123",
+      "tipo": "medico"
+    },
+    {
+      "usuario": "atendimento",
+      "senha": "123",
+      "tipo": "atendimento"
+    },
+    {
+      "usuario": "adm",
+      "senha": "123",
+      "tipo": "admin",
+      "nome": "Administrador"
+    },
+    {
+      "usuario": "medicacoes",
+      "senha": "123",
+      "tipo": "medicacoes",
+      "nome": "Setor de Medicações"
+    }
+  ],
+  "pacientes": [],
+  "triagens": [],
+  "consultas": [],
+  "tv_chamada": null,
+  "tv_historico": [],
+  "altas": [],
+  "estoque": [],
+  "movimentacoes_estoque": [],
+  "administracoes": [],
+  "auditoria": []
+}

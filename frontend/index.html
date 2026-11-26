@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Hospitalar - Login</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+  <h2>🏥 Sistema Hospitalar</h2>
+
+  <input id="usuario" type="text" placeholder="Usuário">
+  
+  <input id="senha" type="password" placeholder="Senha">
+
+  <button type="button" onclick="login()">Entrar</button>
+
+  <p id="mensagem"></p>
+
+  <div style="margin-top:18px;font-size:13px;line-height:1.7;color:#666">
+    <strong>Contas para demonstração escolar</strong><br>
+    Administrador: <code>adm</code> / <code>123</code><br>
+    Medicações: <code>medicacoes</code> / <code>123</code><br>
+    Triagem: <code>triagem</code> / <code>123</code><br>
+    Médico: <code>medico</code> / <code>123</code><br>
+    Atendimento: <code>atendimento</code> / <code>123</code>
+  </div>
+
+</div>
+
+<script>
+
+async function login() {
+
+  const usuario = document.getElementById("usuario").value.trim();
+  const senha = document.getElementById("senha").value;
+
+  const mensagem = document.getElementById("mensagem");
+
+  if (!usuario || !senha) {
+    mensagem.textContent = "Digite o usuário e a senha.";
+    return;
+  }
+
+  mensagem.textContent = "Entrando...";
+
+  try {
+
+    const resposta = await fetch("/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        usuario: usuario,
+        senha: senha
+      })
+    });
+
+    const data = await resposta.json();
+
+    if (!resposta.ok) {
+      mensagem.textContent = data.erro || "Usuário ou senha inválidos.";
+      return;
+    }
+
+    // Guarda os dados básicos do usuário para manter a navegação entre páginas.
+    localStorage.setItem("sentinela_usuario", JSON.stringify({
+      usuario: data.usuario,
+      nome: data.nome || data.usuario,
+      tipo: data.tipo
+    }));
+    window.location.href = "admin2.html";
+    return;
+
+    mensagem.textContent = "Tipo de usuário não reconhecido.";
+
+  } catch (erro) {
+
+    console.error(erro);
+
+    mensagem.textContent =
+      "Erro ao conectar com o servidor.";
+
+  }
+
+}
+
+</script>
+
+</body>
+</html>

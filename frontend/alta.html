@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Alta do Paciente | Sistema Sentinela</title>
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  
+  <script src="auth.js" defer></script>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- ==========================================
+       CABEÇALHO
+       ========================================== -->
+
+  <div class="hospital-header">
+
+    <div class="hospital-brand">
+
+      <div class="hospital-logo">
+        +
+      </div>
+
+      <div class="hospital-title">
+        <h1>Sistema Sentinela</h1>
+        <span>Gestão de Atendimento Hospitalar</span>
+      </div>
+
+    </div>
+
+    <div class="status-alta">
+      🏠 Aguardando Alta
+    </div>
+
+  </div>
+
+
+  <!-- ==========================================
+       CABEÇALHO DA PÁGINA
+       ========================================== -->
+
+  <div class='inline-f690e343'>
+
+    <div>
+      <h2 class='inline-46dcee64'>
+        Alta do Paciente
+      </h2>
+
+      <p class='inline-dba02a42'>
+        Registro e encerramento do atendimento
+      </p>
+    </div>
+
+    <button
+      onclick="voltar()"
+      class="btn-alta btn-voltar inline-6040c8ca"
+     >
+      ← Voltar
+    </button>
+
+  </div>
+
+
+  <!-- ==========================================
+       DADOS DO PACIENTE
+       ========================================== -->
+
+  <div class="alta-card">
+
+    <h3>👤 Dados do Paciente</h3>
+
+    <div id="loading-paciente" class="loading">
+      Carregando dados do paciente...
+    </div>
+
+    <div id="dados-paciente" class="dados-grid inline-93b8ea5b">
+
+      <div class="dado">
+        <span class="dado-label">Paciente</span>
+        <span class="dado-valor" id="paciente"></span>
+      </div>
+
+      <div class="dado">
+        <span class="dado-label">CPF</span>
+        <span class="dado-valor" id="cpf"></span>
+      </div>
+
+      <div class="dado">
+        <span class="dado-label">Data de nascimento</span>
+        <span class="dado-valor" id="data-nascimento"></span>
+      </div>
+
+      <div class="dado">
+        <span class="dado-label">Sexo</span>
+        <span class="dado-valor" id="sexo"></span>
+      </div>
+
+      <div class="dado">
+        <span class="dado-label">Telefone</span>
+        <span class="dado-valor" id="telefone"></span>
+      </div>
+
+      <div class="dado">
+        <span class="dado-label">Tipo de atendimento</span>
+        <span class="dado-valor" id="tipo"></span>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ==========================================
+       DADOS DA CONSULTA
+       ========================================== -->
+
+  <div class="alta-card">
+
+    <h3>🩺 Dados da Consulta</h3>
+
+    <div id="loading-consulta" class="loading">
+      Carregando dados da consulta...
+    </div>
+
+    <div id="dados-consulta" class='inline-93b8ea5b'>
+
+      <div class="consulta-box">
+
+        <strong>Diagnóstico</strong>
+
+        <span id="diagnostico"></span>
+
+      </div>
+
+      <div class="consulta-box">
+
+        <strong>Medicação / Prescrição</strong>
+
+        <span id="medicacao"></span>
+
+      </div>
+
+      <div class="consulta-box">
+
+        <strong>Observações médicas</strong>
+
+        <span id="observacao-consulta"></span>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- ==========================================
+       FORMULÁRIO DE ALTA
+       ========================================== -->
+
+  <div class="alta-card" id="formulario-alta">
+
+    <h3>🏠 Registro da Alta</h3>
+
+
+    <div class="campo">
+
+      <label for="condicao">
+        Condição na alta
+      </label>
+
+      <select id="condicao">
+
+        <option value="">
+          Selecione...
+        </option>
+
+        <option value="Estável">
+          Estável
+        </option>
+
+        <option value="Melhorado">
+          Melhorado
+        </option>
+
+        <option value="Recuperado">
+          Recuperado
+        </option>
+
+        <option value="Encaminhado">
+          Encaminhado
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <div class="campo">
+
+      <label for="orientacoes">
+        Orientações ao paciente
+      </label>
+
+      <textarea
+        id="orientacoes"
+        placeholder="Digite as orientações fornecidas ao paciente..."
+      ></textarea>
+
+    </div>
+
+
+    <div class="campo">
+
+      <label for="recomendacoes">
+        Recomendações
+      </label>
+
+      <textarea
+        id="recomendacoes"
+        placeholder="Digite as recomendações médicas..."
+      ></textarea>
+
+    </div>
+
+
+    <div class="campo">
+
+      <label for="retorno">
+        Retorno
+      </label>
+
+      <select id="retorno">
+
+        <option value="Sem retorno">
+          Sem retorno
+        </option>
+
+        <option value="7 dias">
+          7 dias
+        </option>
+
+        <option value="15 dias">
+          15 dias
+        </option>
+
+        <option value="30 dias">
+          30 dias
+        </option>
+
+        <option value="Conforme necessidade">
+          Conforme necessidade
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <div class="campo">
+
+      <label for="observacoes">
+        Observações da alta
+      </label>
+
+      <textarea
+        id="observacoes"
+        placeholder="Informações adicionais sobre a alta..."
+      ></textarea>
+
+    </div>
+
+
+    <div class="acoes-alta">
+
+      <button
+        onclick="voltar()"
+        class="btn-alta btn-voltar">
+
+        ← Cancelar
+
+      </button>
+
+      <button
+        onclick="finalizarAlta()"
+        class="btn-alta btn-confirmar">
+
+        🏠 Confirmar Alta
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- ==========================================
+       RESULTADO
+       ========================================== -->
+
+  <div class="alta-card" id="resultado-alta">
+
+    <div class="sucesso">
+
+      <div class="sucesso-icon">
+        ✅
+      </div>
+
+      <h2>
+        Alta registrada com sucesso
+      </h2>
+
+      <p>
+        O atendimento foi encerrado e os dados foram registrados no sistema.
+      </p>
+
+      <button
+        onclick="baixarPDF()"
+        class="btn-pdf">
+
+        📄 Gerar Documento de Alta em PDF
+
+      </button>
+
+      <button
+        onclick="voltar()"
+        class="btn-pdf inline-b1da764e"
+       >
+
+        ← Voltar ao Sistema
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<script>
+
+  // ==========================================
+  // PARÂMETROS
+  // ==========================================
+
+  const parametros =
+    new URLSearchParams(window.location.search);
+
+  const pacienteId =
+    parametros.get("pacienteId");
+
+  const nomeUrl =
+    parametros.get("nome");
+
+
+  // Dados utilizados no PDF
+  let dadosPaciente = {};
+  let dadosConsulta = {};
+  let dadosAlta = {};
+
+
+  // ==========================================
+  // INICIALIZAÇÃO
+  // ==========================================
+
+  document.addEventListener("DOMContentLoaded", () => {
+
+    if (!pacienteId) {
+
+      alert("Erro: paciente não identificado.");
+
+      voltar();
+
+      return;
+    }
+
+    carregarPaciente();
+
+    carregarConsulta();
+
+  });
+
+
+  // ==========================================
+  // CARREGAR PACIENTE
+  // ==========================================
+
+  async function carregarPaciente() {
+
+    try {
+
+      const resposta =
+        await fetch(
+          `/pacientes/${encodeURIComponent(pacienteId)}`
+        );
+
+      if (!resposta.ok) {
+
+        throw new Error(
+          "Não foi possível carregar o paciente."
+        );
+
+      }
+
+      dadosPaciente =
+        await resposta.json();
+
+
+      document.getElementById("paciente").textContent =
+        dadosPaciente.nome || nomeUrl || "Não informado";
+
+      document.getElementById("cpf").textContent =
+        dadosPaciente.cpf || "Não informado";
+
+      document.getElementById("data-nascimento").textContent =
+        dadosPaciente.dataNascimento ||
+        dadosPaciente.data ||
+        "Não informado";
+
+      document.getElementById("sexo").textContent =
+        dadosPaciente.sexo || "Não informado";
+
+      document.getElementById("telefone").textContent =
+        dadosPaciente.telefone || "Não informado";
+
+      document.getElementById("tipo").textContent =
+        dadosPaciente.tipo || "Não informado";
+
+
+      document.getElementById(
+        "loading-paciente"
+      ).style.display = "none";
+
+      document.getElementById(
+        "dados-paciente"
+      ).style.display = "grid";
+
+    } catch (erro) {
+
+      console.error(erro);
+
+      document.getElementById(
+        "loading-paciente"
+      ).textContent =
+        "Não foi possível carregar os dados do paciente.";
+
+    }
+
+  }
+
+
+  // ==========================================
+  // CARREGAR CONSULTA
+  // ==========================================
+
+  async function carregarConsulta() {
+
+    try {
+
+      const resposta =
+        await fetch(
+          `/consulta/${encodeURIComponent(pacienteId)}`
+        );
+
+      if (!resposta.ok) {
+
+        throw new Error(
+          "Consulta não encontrada."
+        );
+
+      }
+
+      dadosConsulta =
+        await resposta.json();
+
+
+      document.getElementById("diagnostico").textContent =
+        dadosConsulta.diagnostico ||
+        "Não informado";
+
+      document.getElementById("medicacao").textContent =
+        dadosConsulta.medicacao ||
+        "Nenhuma medicação registrada";
+
+      document.getElementById("observacao-consulta").textContent =
+        dadosConsulta.obs ||
+        "Nenhuma observação registrada";
+
+
+      document.getElementById(
+        "loading-consulta"
+      ).style.display = "none";
+
+      document.getElementById(
+        "dados-consulta"
+      ).style.display = "block";
+
+
+    } catch (erro) {
+
+      console.error(erro);
+
+      document.getElementById(
+        "loading-consulta"
+      ).textContent =
+        "Nenhuma consulta encontrada para este paciente.";
+
+    }
+
+  }
+
+
+  // ==========================================
+  // FINALIZAR ALTA
+  // ==========================================
+
+  async function finalizarAlta() {
+
+    if (!pacienteId) {
+
+      alert("Erro: paciente não identificado.");
+
+      return;
+    }
+
+
+    const condicao =
+      document.getElementById("condicao").value;
+
+    const orientacoes =
+      document.getElementById("orientacoes").value.trim();
+
+    const recomendacoes =
+      document.getElementById("recomendacoes").value.trim();
+
+    const retorno =
+      document.getElementById("retorno").value;
+
+    const observacoes =
+      document.getElementById("observacoes").value.trim();
+
+
+    if (!condicao) {
+
+      alert(
+        "Selecione a condição do paciente na alta."
+      );
+
+      return;
+    }
+
+
+    const botao =
+      document.querySelector(".btn-confirmar");
+
+    botao.disabled = true;
+
+    botao.textContent =
+      "Registrando alta...";
+
+
+    try {
+
+      const resposta =
+        await fetch("/alta", {
+
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+
+            pacienteId,
+
+            paciente:
+              dadosPaciente.nome ||
+              nomeUrl,
+
+            condicao,
+
+            orientacoes,
+
+            recomendacoes,
+
+            retorno,
+
+            observacoes
+
+          })
+
+        });
+
+
+      const data =
+        await resposta.json();
+
+
+      if (!resposta.ok) {
+
+        throw new Error(
+          data.erro ||
+          "Erro ao registrar alta."
+        );
+
+      }
+
+
+      // Guarda os dados completos para o PDF
+
+      dadosAlta = {
+
+        ...data.alta,
+
+        paciente:
+          dadosPaciente.nome ||
+          nomeUrl,
+
+        cpf:
+          dadosPaciente.cpf || "",
+
+        dataNascimento:
+          dadosPaciente.dataNascimento ||
+          dadosPaciente.data ||
+          "",
+
+        sexo:
+          dadosPaciente.sexo || "",
+
+        telefone:
+          dadosPaciente.telefone || "",
+
+        tipo:
+          dadosPaciente.tipo || "",
+
+        diagnostico:
+          data.alta.diagnostico ||
+          dadosConsulta.diagnostico ||
+          "",
+
+        medicacao:
+          data.alta.medicacao ||
+          dadosConsulta.medicacao ||
+          "",
+
+        observacaoConsulta:
+          data.alta.observacaoConsulta ||
+          dadosConsulta.obs ||
+          ""
+
+      };
+
+
+      document.getElementById(
+        "formulario-alta"
+      ).style.display = "none";
+
+
+      document.getElementById(
+        "resultado-alta"
+      ).style.display = "block";
+
+
+    } catch (erro) {
+
+      console.error(erro);
+
+      alert(erro.message);
+
+      botao.disabled = false;
+
+      botao.textContent =
+        "🏠 Confirmar Alta";
+
+    }
+
+  }
+
+
+  // ==========================================
+  // GERAR PDF
+  // ==========================================
+
+  function baixarPDF() {
+
+    const { jsPDF } =
+      window.jspdf;
+
+    const doc =
+      new jsPDF({
+        orientation: "portrait",
+        unit: "mm",
+        format: "a4"
+      });
+
+
+    const margem = 18;
+
+    const larguraPagina =
+      doc.internal.pageSize.getWidth();
+
+    const alturaPagina =
+      doc.internal.pageSize.getHeight();
+
+
+    // ==========================================
+    // FUNÇÕES AUXILIARES
+    // ==========================================
+
+    function verificarPagina(alturaNecessaria = 10) {
+
+      if (
+        y + alturaNecessaria >
+        alturaPagina - 20
+      ) {
+
+        adicionarRodape();
+
+        doc.addPage();
+
+        y = 20;
+
+        adicionarCabecalhoPagina();
+
+      }
+
+    }
+
+
+    function adicionarRodape() {
+
+      doc.setFontSize(8);
+
+      doc.setTextColor(
+        120,
+        120,
+        120
+      );
+
+      doc.text(
+        "Sistema Sentinela - Documento de Alta",
+        margem,
+        alturaPagina - 10
+      );
+
+      doc.text(
+        `Página ${doc.internal.getNumberOfPages()}`,
+        larguraPagina - margem,
+        alturaPagina - 10,
+        { align: "right" }
+      );
+
+    }
+
+
+    function adicionarCabecalhoPagina() {
+
+      doc.setDrawColor(
+        210,
+        210,
+        210
+      );
+
+      doc.line(
+        margem,
+        13,
+        larguraPagina - margem,
+        13
+      );
+
+    }
+
+
+    function tituloSecao(texto) {
+
+      verificarPagina(15);
+
+      doc.setFillColor(
+        240,
+        245,
+        250
+      );
+
+      doc.roundedRect(
+        margem,
+        y,
+        larguraPagina - margem * 2,
+        9,
+        2,
+        2,
+        "F"
+      );
+
+      doc.setFont(
+        "helvetica",
+        "bold"
+      );
+
+      doc.setFontSize(11);
+
+      doc.setTextColor(
+        31,
+        78,
+        121
+      );
+
+      doc.text(
+        texto,
+        margem + 4,
+        y + 6
+      );
+
+      y += 15;
+
+    }
+
+
+    function textoCampo(
+      titulo,
+      valor
+    ) {
+
+      valor =
+        valor ||
+        "Não informado";
+
+      verificarPagina(12);
+
+      doc.setFont(
+        "helvetica",
+        "bold"
+      );
+
+      doc.setFontSize(9);
+
+      doc.setTextColor(
+        90,
+        90,
+        90
+      );
+
+      doc.text(
+        titulo,
+        margem,
+        y
+      );
+
+      y += 5;
+
+      doc.setFont(
+        "helvetica",
+        "normal"
+      );
+
+      doc.setFontSize(10);
+
+      doc.setTextColor(
+        30,
+        30,
+        30
+      );
+
+      const linhas =
+        doc.splitTextToSize(
+          String(valor),
+          larguraPagina - margem * 2
+        );
+
+      verificarPagina(
+        linhas.length * 5
+      );
+
+      doc.text(
+        linhas,
+        margem,
+        y
+      );
+
+      y +=
+        linhas.length * 5 + 5;
+
+    }
+
+
+    // ==========================================
+    // CABEÇALHO PRINCIPAL
+    // ==========================================
+
+    doc.setFillColor(
+      25,
+      118,
+      210
+    );
+
+    doc.rect(
+      0,
+      0,
+      larguraPagina,
+      32,
+      "F"
+    );
+
+
+    doc.setTextColor(
+      255,
+      255,
+      255
+    );
+
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setFontSize(20);
+
+    doc.text(
+      "SISTEMA SENTINELA",
+      margem,
+      13
+    );
+
+
+    doc.setFont(
+      "helvetica",
+      "normal"
+    );
+
+    doc.setFontSize(9);
+
+    doc.text(
+      "Gestão de Atendimento Hospitalar",
+      margem,
+      20
+    );
+
+
+    doc.setFont(
+      "helvetica",
+      "bold"
+    );
+
+    doc.setFontSize(12);
+
+    doc.text(
+      "DOCUMENTO DE ALTA",
+      larguraPagina - margem,
+      17,
+      { align: "right" }
+    );
+
+
+    let y = 43;
+
+
+    // ==========================================
+    // IDENTIFICAÇÃO
+    // ==========================================
+
+    tituloSecao(
+      "1. IDENTIFICAÇÃO DO PACIENTE"
+    );
+
+
+    textoCampo(
+      "Paciente",
+      dadosAlta.paciente
+    );
+
+    textoCampo(
+      "CPF",
+      dadosAlta.cpf
+    );
+
+    textoCampo(
+      "Data de nascimento",
+      dadosAlta.dataNascimento
+    );
+
+    textoCampo(
+      "Sexo",
+      dadosAlta.sexo
+    );
+
+    textoCampo(
+      "Telefone",
+      dadosAlta.telefone
+    );
+
+    textoCampo(
+      "Tipo de atendimento",
+      dadosAlta.tipo
+    );
+
+
+    // ==========================================
+    // CONSULTA
+    // ==========================================
+
+    tituloSecao(
+      "2. INFORMAÇÕES DA CONSULTA"
+    );
+
+
+    textoCampo(
+      "Diagnóstico",
+      dadosAlta.diagnostico
+    );
+
+    textoCampo(
+      "Medicação / Prescrição",
+      dadosAlta.medicacao
+    );
+
+    textoCampo(
+      "Observações médicas",
+      dadosAlta.observacaoConsulta
+    );
+
+
+    // ==========================================
+    // ALTA
+    // ==========================================
+
+    tituloSecao(
+      "3. INFORMAÇÕES DA ALTA"
+    );
+
+
+    textoCampo(
+      "Condição na alta",
+      dadosAlta.condicao
+    );
+
+    textoCampo(
+      "Orientações ao paciente",
+      dadosAlta.orientacoes
+    );
+
+    textoCampo(
+      "Recomendações",
+      dadosAlta.recomendacoes
+    );
+
+    textoCampo(
+      "Retorno",
+      dadosAlta.retorno
+    );
+
+    textoCampo(
+      "Observações da alta",
+      dadosAlta.observacoes
+    );
+
+
+    // ==========================================
+    // DATA E HORA
+    // ==========================================
+
+    tituloSecao(
+      "4. REGISTRO DO ATENDIMENTO"
+    );
+
+
+    const data =
+      new Date(
+        dadosAlta.dataHora ||
+        new Date()
+      );
+
+
+    const dataFormatada =
+      data.toLocaleDateString(
+        "pt-BR"
+      );
+
+    const horaFormatada =
+      data.toLocaleTimeString(
+        "pt-BR",
+        {
+          hour: "2-digit",
+          minute: "2-digit"
+        }
+      );
+
+
+    textoCampo(
+      "Data e hora da alta",
+      `${dataFormatada} às ${horaFormatada}`
+    );
+
+
+    // ==========================================
+    // ASSINATURA
+    // ==========================================
+
+    verificarPagina(45);
+
+    y += 15;
+
+    doc.setDrawColor(
+      100,
+      100,
+      100
+    );
+
+    doc.line(
+      margem + 15,
+      y,
+      margem + 85,
+      y
+    );
+
+    doc.line(
+      larguraPagina - margem - 85,
+      y,
+      larguraPagina - margem - 15,
+      y
+    );
+
+    doc.setFontSize(8);
+
+    doc.setTextColor(
+      80,
+      80,
+      80
+    );
+
+    doc.text(
+      "Responsável pelo atendimento",
+      margem + 50,
+      y + 5,
+      { align: "center" }
+    );
+
+    doc.text(
+      "Paciente / Responsável",
+      larguraPagina - margem - 50,
+      y + 5,
+      { align: "center" }
+    );
+
+
+    // ==========================================
+    // RODAPÉ
+    // ==========================================
+
+    adicionarRodape();
+
+
+    // ==========================================
+    // SALVAR
+    // ==========================================
+
+    const nomeArquivo =
+      `alta-${dadosAlta.paciente
+        .replace(/[^a-zA-Z0-9À-ÿ]/g, "-")
+        .toLowerCase()}-${dadosAlta.pacienteId}.pdf`;
+
+
+    doc.save(
+      nomeArquivo
+    );
+
+  }
+
+
+  // ==========================================
+  // VOLTAR
+  // ==========================================
+
+  function voltar() {
+
+    window.location.href =
+      "medico.html";
+
+  }
+
+</script>
+
+</body>
+</html>
